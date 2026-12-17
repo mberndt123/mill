@@ -66,6 +66,9 @@ jobs:
           extraFiles: mill-build/src/millbuild/Deps.scala
           cacheMode: ${{ github.event_name == 'pull_request' && 'read' || 'write' }}
 
+      - run: touch "$RUNNER_TEMP/after-cache-restore"
+        shell: bash
+
       - uses: ./.github/actions/post-build-setup
         with:
           java-version: ${{ inputs.java-version }}
@@ -90,3 +93,7 @@ jobs:
           millargs: ${{ inputs.millargs }}
           shell: ${{ inputs.shell }}
           extra: ${{ inputs.extra }}
+
+      - run: .github/measure-coursier-cache.sh "$RUNNER_TEMP/after-cache-restore"
+        if: ${{ always() && runner.os == 'Linux' }}
+        shell: bash
