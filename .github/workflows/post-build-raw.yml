@@ -36,3 +36,8 @@ jobs:
           os: ${{ inputs.os }}
 
       - run: ${{ inputs.buildcmd }}
+
+      - uses: ./.github/actions/list-coursier-cache
+        if: ${{ always() && runner.os == 'Linux' }}
+        with:
+          name: raw-${{ inputs.buildcmd }}

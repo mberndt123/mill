@@ -1,0 +1,32 @@
+# Temporary: lists the coursier cache, to measure how large a cache shared by all jobs would be
+name: List the coursier cache
+description: Uploads a list of the files in the coursier cache, and their compressed size
+inputs:
+  name:
+    description: Name of the job, for the artifact name
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - id: list
+      shell: bash
+      env:
+        JOB_NAME: ${{ inputs.name }}
+      run: |
+        out="$RUNNER_TEMP/coursier-list"
+        mkdir -p "$out"
+        cd ~/.cache/coursier/v1 2>/dev/null || { echo "no coursier cache"; exit 0; }
+        find . -type f -printf '%P\t%s\n' > "$out/files.tsv"
+        jdks='https/github.com/adoptium https/cdn.azul.com https/github.com/bell-sw https/github.com/graalvm'
+        excl=""; for d in $jdks; do excl="$excl --exclude=./$d"; done
+        echo "all_zstd=$(tar -c . | zstd -3 -T0 -q | wc -c)" > "$out/compressed.txt"
+        echo "nojdk_zstd=$(tar -c $excl . | zstd -3 -T0 -q | wc -c)" >> "$out/compressed.txt"
+        cat "$out/compressed.txt"
+        wc -l < "$out/files.tsv"
+        echo "name=$(printf '%s-%s' "$JOB_NAME" "$RUNNER_ARCH" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-200)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: coursier-list-${{ steps.list.outputs.name }}
+        path: ${{ runner.temp }}/coursier-list
+        if-no-files-found: ignore

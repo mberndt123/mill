@@ -44,3 +44,8 @@ jobs:
           path: .
           name: ${{ inputs.os }}-artifact
           include-hidden-files: true
+
+      - uses: ./.github/actions/list-coursier-cache
+        if: ${{ always() && runner.os == 'Linux' }}
+        with:
+          name: build-${{ inputs.os }}
