@@ -60,12 +60,6 @@ jobs:
 
       # After the download, as the cache keys hash the build files. Pull requests only read
       # the caches, so that they don't fill the repository's cache storage.
-      - uses: coursier/cache-action@v9
-        with:
-          # Where dependency versions live, so that dependency bumps also refresh the cache
-          extraFiles: mill-build/src/millbuild/Deps.scala
-          cacheMode: ${{ github.event_name == 'pull_request' && 'read' || 'write' }}
-
       - uses: ./.github/actions/post-build-setup
         with:
           java-version: ${{ inputs.java-version }}
